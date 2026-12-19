@@ -75,5 +75,5 @@ jobs:
               "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz.sha256 \
               --verify-tag \
               --title "PPSSPPos $GITHUB_REF_NAME" \
-              --notes "PiPSP OS pour Raspberry Pi 3 (ARM64), avec PPSSPP en plein écran. Configuration SPI intégrée pour l'écran ILI9486 480×320 et le tactile XPT2046 selon le brochage documenté dans le README. HDMI reste disponible en récupération : créer le fichier PPSSPP_HDMI à la racine de la partition boot. Dans Raspberry Pi Imager, choisir Choose OS → Use custom et sélectionner l'image .img.xz. Le fonctionnement tactile et les performances doivent être vérifiés sur le matériel réel."
+              --notes "PiPSP OS pour Raspberry Pi 3 (ARM64), avec PPSSPP en plein écran. Configuration SPI intégrée pour l'écran ILI9486 480×320 et le tactile XPT2046 selon le brochage documenté dans le README. Le compte borne a un mot de passe aléatoire non communiqué et la console démarre directement sur PPSSPP. HDMI reste disponible en récupération : créer le fichier PPSSPP_HDMI à la racine de la partition boot. Dans Raspberry Pi Imager, choisir Choose OS → Use custom et sélectionner l'image .img.xz. Le fonctionnement tactile et les performances doivent être vérifiés sur le matériel réel."
           fi

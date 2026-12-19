@@ -51,7 +51,6 @@ printf '%s\n' 'https://github.com/hrydgard/ppsspp/tree/v2.0.1' \
 	> /usr/local/share/doc/ppsspp/SOURCE
 
 usermod -a -G audio,input,render,video ppsspp
-passwd -l ppsspp
 install -d -o ppsspp -g ppsspp /home/ppsspp/PSP/GAME
 
 if ! grep -q '^dtoverlay=vc4-kms-v3d$' /boot/firmware/config.txt; then
