@@ -1,0 +1,62 @@
+#!/bin/sh
+set -u
+
+start_hdmi() {
+	exec /usr/bin/startx /usr/local/bin/ppsspp-kiosk -- :0 vt1 -keeptty -nolisten tcp
+}
+
+if [ -e /boot/firmware/PPSSPP_HDMI ]; then
+	echo "PPSSPP_HDMI recovery marker found; starting the HDMI session." >&2
+	start_hdmi
+fi
+
+framebuffer=
+for sysfs_path in /sys/class/graphics/fb[0-9]*; do
+	[ -r "$sysfs_path/name" ] || continue
+	if grep -qi 'ili9486' "$sysfs_path/name"; then
+		framebuffer="/dev/${sysfs_path##*/}"
+		break
+	fi
+done
+
+if [ -z "$framebuffer" ]; then
+	echo "ILI9486 framebuffer not found; starting the HDMI session." >&2
+	start_hdmi
+fi
+
+xorg_config=$(mktemp /tmp/ppsspp-fbdev.XXXXXX) || {
+	echo "Cannot create the SPI Xorg configuration; starting the HDMI session." >&2
+	start_hdmi
+}
+trap 'rm -f "$xorg_config"' EXIT
+
+cat > "$xorg_config" <<EOF
+Section "Device"
+	Identifier "PPSSPPos SPI framebuffer"
+	Driver "fbdev"
+	Option "fbdev" "$framebuffer"
+EndSection
+
+Section "Screen"
+	Identifier "PPSSPPos SPI screen"
+	Device "PPSSPPos SPI framebuffer"
+	DefaultDepth 16
+	SubSection "Display"
+		Depth 16
+		Virtual 480 320
+	EndSubSection
+EndSection
+EOF
+
+/usr/bin/startx /usr/local/bin/ppsspp-kiosk -- \
+	:0 vt1 -keeptty -nolisten tcp -config "$xorg_config"
+spi_status=$?
+rm -f "$xorg_config"
+trap - EXIT
+
+if [ "$spi_status" -ne 0 ]; then
+	echo "SPI X session failed with status $spi_status; falling back to HDMI." >&2
+	start_hdmi
+fi
+
+exit 0

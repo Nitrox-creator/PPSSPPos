@@ -12,7 +12,7 @@ TTYReset=yes
 TTYVHangup=yes
 TTYVTDisallocate=yes
 StandardInput=tty
-ExecStart=/usr/bin/startx /usr/local/bin/ppsspp-kiosk -- :0 vt1 -keeptty -nolisten tcp
+ExecStart=/usr/local/bin/ppsspp-display-session
 Restart=always
 RestartSec=2
 

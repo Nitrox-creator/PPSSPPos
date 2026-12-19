@@ -37,8 +37,33 @@ L'image compressée est créée dans `pi-gen/deploy/`. La construction récupèr
 PPSSPP `v2.0.1` et ses sous-modules depuis
 [hrydgard/PPSSPP](https://github.com/hrydgard/ppsspp).
 
+## Écran tactile SPI 3,5 pouces
+
+L'écran utilise le pilote noyau `fb_ili9486` via l'overlay `fbtft`; le tactile
+XPT2046 utilise le pilote `ads7846` via l'overlay du même nom. Le brochage
+configuré est celui fourni pour cet écran : SPI0 MOSI/MISO/SCLK sur
+GPIO10/9/11, LCD CS sur GPIO8, tactile CS sur GPIO7, D/C sur GPIO24, reset sur
+GPIO25 et IRQ tactile sur GPIO17. L'écran est configuré en 480 × 320 paysage,
+avec la rotation choisie pour placer les ports USB/Ethernet à gauche; PPSSPP
+démarre en plein écran. Le tactile est présenté à Xorg comme un périphérique
+libinput. La rotation tactile suit celle de l'écran; le calibrage fin des
+coordonnées dépend du panneau résistif et reste à confirmer sur le matériel.
+
+La compatibilité de l'initialisation LCD dépend aussi de la carte et de sa
+séquence ILI9486, pas seulement du contrôleur et du brochage; le pilote noyau
+utilise sa séquence d'initialisation générique. L'image conserve donc HDMI
+comme récupération : créez le fichier vide `PPSSPP_HDMI` à la racine de la
+partition `boot` pour forcer le démarrage sur HDMI, puis redémarrez. Supprimez
+ce fichier pour réessayer l'écran SPI. Les instructions sont aussi présentes
+dans `PPSSPPos-RECOVERY.txt` sur cette partition.
+
+La résolution est volontairement limitée à 480 × 320. Le rendu SPI sollicite
+davantage le processeur qu'un écran HDMI accéléré; le fonctionnement, le
+calibrage tactile et les performances doivent être confirmés sur l'écran réel.
+
 ## Détails
 
-- Prévu pour un Raspberry Pi 3 64 bits avec écran HDMI.
+- Prévu pour un Raspberry Pi 3 64 bits, écran HDMI ou SPI ILI9486/XPT2046 décrit
+  ci-dessus.
 - SSH est désactivé et le mot de passe du compte borne est verrouillé.
 - PPSSPP et Raspberry Pi OS restent soumis à leurs licences amont respectives.

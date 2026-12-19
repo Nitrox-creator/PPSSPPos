@@ -1,0 +1,7 @@
+PPSSPPos screen recovery
+
+The SPI display is selected automatically when its ILI9486 framebuffer is
+available. To force the HDMI output, create an empty file named PPSSPP_HDMI in
+the root of this boot partition and restart the Raspberry Pi.
+
+Remove PPSSPP_HDMI to enable SPI display selection again.
