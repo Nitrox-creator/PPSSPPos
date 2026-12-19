@@ -64,9 +64,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz \
-            "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz.sha256 \
-            --verify-tag \
-            --title "PPSSPPos $GITHUB_REF_NAME" \
-            --notes "Raspberry Pi 3 image. Flash the .img.xz file with Raspberry Pi Imager using Choose OS → Use custom."
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" \
+              "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz \
+              "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz.sha256 \
+              --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz \
+              "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz.sha256 \
+              --verify-tag \
+              --title "PPSSPPos $GITHUB_REF_NAME" \
+              --notes "Raspberry Pi 3 image. Flash the .img.xz file with Raspberry Pi Imager using Choose OS → Use custom."
+          fi
