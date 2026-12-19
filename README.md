@@ -63,5 +63,7 @@ calibrage tactile et les performances doivent être confirmés sur l'écran rée
 - Prévu pour un Raspberry Pi 3 64 bits, écran HDMI ou SPI ILI9486/XPT2046 décrit
   ci-dessus.
 - SSH est désactivé. La console dédiée ouvre automatiquement la session borne
-  et lance PPSSPP sans demander de mot de passe.
+  et lance PPSSPP sans demander de mot de passe. Si une invite de connexion
+  apparaît, utiliser `ppsspp` comme nom d'utilisateur et `raspberry` comme mot
+  de passe. Change ce mot de passe si tu actives un accès réseau.
 - PPSSPP et Raspberry Pi OS restent soumis à leurs licences amont respectives.
