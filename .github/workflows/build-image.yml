@@ -40,6 +40,7 @@ jobs:
         working-directory: ${{ runner.temp }}/pi-gen/deploy
         run: |
           set -e
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/pi-gen/deploy"
           found=0
           for image in *.img.xz; do
             [ -f "$image" ] || continue
