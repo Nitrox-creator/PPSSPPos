@@ -1,0 +1,9 @@
+xserver-xorg-core
+xserver-xorg-input-libinput
+xinit
+x11-xserver-utils
+libgl1-mesa-dri
+libegl1
+libgles2
+libsdl3-0
+libsdl3-ttf0

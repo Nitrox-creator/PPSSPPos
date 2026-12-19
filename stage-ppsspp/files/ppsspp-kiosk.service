@@ -1,0 +1,20 @@
+[Unit]
+Description=PPSSPP full-screen console
+After=systemd-logind.service systemd-user-sessions.service
+Conflicts=getty@tty1.service
+
+[Service]
+User=ppsspp
+PAMName=login
+WorkingDirectory=/home/ppsspp
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+ExecStart=/usr/bin/startx /usr/local/bin/ppsspp-kiosk -- :0 vt1 -keeptty -nolisten tcp
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

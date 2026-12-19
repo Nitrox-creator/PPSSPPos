@@ -1,0 +1,5 @@
+#!/bin/sh
+
+xset -dpms
+xset s off
+exec /usr/local/bin/PPSSPPSDL --fullscreen

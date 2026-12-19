@@ -1,0 +1,71 @@
+name: Build Raspberry Pi image
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    steps:
+      - name: Check out PPSSPPos
+        uses: actions/checkout@v4
+
+      - name: Install pi-gen dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            coreutils quilt parted debootstrap zerofree zip dosfstools \
+            e2fsprogs libcap2-bin grep rsync xz-utils file git curl bc gpg \
+            pigz xxd arch-test bmap-tools kmod
+
+      - name: Prepare pi-gen
+        run: |
+          git clone --depth 1 --branch arm64 \
+            https://github.com/RPi-Distro/pi-gen.git "$RUNNER_TEMP/pi-gen"
+          cp image-config "$RUNNER_TEMP/pi-gen/config"
+          cp -a stage-ppsspp "$RUNNER_TEMP/pi-gen/"
+
+      - name: Build image
+        working-directory: ${{ runner.temp }}/pi-gen
+        run: sudo ./build.sh
+
+      - name: Create checksums
+        working-directory: ${{ runner.temp }}/pi-gen/deploy
+        run: |
+          set -e
+          found=0
+          for image in *.img.xz; do
+            [ -f "$image" ] || continue
+            sha256sum "$image" > "$image.sha256"
+            found=1
+          done
+          [ "$found" -eq 1 ]
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPSSPPos-Raspberry-Pi-3
+          path: |
+            ${{ runner.temp }}/pi-gen/deploy/*.img.xz
+            ${{ runner.temp }}/pi-gen/deploy/*.img.xz.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish release image
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz \
+            "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz.sha256 \
+            --verify-tag \
+            --title "PPSSPPos $GITHUB_REF_NAME" \
+            --notes "Raspberry Pi 3 image. Flash the .img.xz file with Raspberry Pi Imager using Choose OS → Use custom."
