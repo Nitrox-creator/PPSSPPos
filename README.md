@@ -62,6 +62,6 @@ calibrage tactile et les performances doivent être confirmés sur l'écran rée
 
 - Prévu pour un Raspberry Pi 3 64 bits, écran HDMI ou SPI ILI9486/XPT2046 décrit
   ci-dessus.
-- SSH est désactivé. Le compte borne utilise un mot de passe aléatoire non
-  communiqué; la console démarre directement sur PPSSPP.
+- SSH est désactivé. La console dédiée ouvre automatiquement la session borne
+  et lance PPSSPP sans demander de mot de passe.
 - PPSSPP et Raspberry Pi OS restent soumis à leurs licences amont respectives.

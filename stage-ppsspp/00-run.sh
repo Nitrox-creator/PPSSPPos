@@ -4,8 +4,10 @@ install -D -m 0755 files/ppsspp-kiosk \
 	"${ROOTFS_DIR}/usr/local/bin/ppsspp-kiosk"
 install -D -m 0755 files/ppsspp-display-session \
 	"${ROOTFS_DIR}/usr/local/bin/ppsspp-display-session"
-install -D -m 0644 files/ppsspp-kiosk.service \
-	"${ROOTFS_DIR}/etc/systemd/system/ppsspp-kiosk.service"
+install -D -m 0644 files/ppsspp-kiosk.getty.conf \
+	"${ROOTFS_DIR}/etc/systemd/system/getty@tty1.service.d/override.conf"
+install -D -m 0644 files/ppsspp-kiosk.profile \
+	"${ROOTFS_DIR}/home/ppsspp/.bash_profile"
 install -D -m 0644 files/PPSSPPos-RECOVERY.txt \
 	"${ROOTFS_DIR}/boot/firmware/PPSSPPos-RECOVERY.txt"
 install -D -m 0644 files/tft35a-overlay.dts \
@@ -55,6 +57,7 @@ printf '%s\n' 'https://github.com/hrydgard/ppsspp/tree/v2.0.1' \
 	> /usr/local/share/doc/ppsspp/SOURCE
 
 usermod -a -G audio,input,render,video ppsspp
+chown ppsspp:ppsspp /home/ppsspp/.bash_profile
 install -d -o ppsspp -g ppsspp /home/ppsspp/PSP/GAME
 
 if ! grep -q '^dtoverlay=vc4-kms-v3d$' /boot/firmware/config.txt; then
@@ -100,11 +103,6 @@ apt-mark auto \
 	libxrandr-dev \
 	device-tree-compiler
 apt-get autoremove -y
-
-mkdir -p /etc/systemd/system/multi-user.target.wants
-ln -sf ../ppsspp-kiosk.service \
-	/etc/systemd/system/multi-user.target.wants/ppsspp-kiosk.service
-ln -sf /dev/null /etc/systemd/system/getty@tty1.service
 
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/ppsspp

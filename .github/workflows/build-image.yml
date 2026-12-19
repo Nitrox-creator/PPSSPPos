@@ -75,5 +75,5 @@ jobs:
               "$RUNNER_TEMP"/pi-gen/deploy/*.img.xz.sha256 \
               --verify-tag \
               --title "PPSSPPos $GITHUB_REF_NAME" \
-              --notes "PiPSP OS Raspberry Pi 3 ARM64. PPSSPP démarre directement en plein écran. Configuration d'écran dédiée GoodTFT/LCDWiki MPI3501 (LCD35-show, ILI9486 480×320 et XPT2046) avec le brochage documenté dans le README. Le compte borne a un mot de passe aléatoire non communiqué. Récupération HDMI : créer PPSSPP_HDMI à la racine de la partition boot. Flasher le fichier .img.xz via Raspberry Pi Imager → Choose OS → Use custom. L'image doit encore être validée sur le matériel réel."
+              --notes "PiPSP OS Raspberry Pi 3 ARM64. La console ouvre automatiquement la session borne et lance PPSSPP en plein écran sans demande de mot de passe. Configuration dédiée GoodTFT/LCDWiki MPI3501 (LCD35-show, ILI9486 480×320 et XPT2046), selon le brochage du README. Récupération HDMI : créer PPSSPP_HDMI à la racine de la partition boot. Flasher le fichier .img.xz via Raspberry Pi Imager → Choose OS → Use custom. L'image doit encore être validée sur le matériel réel."
           fi
