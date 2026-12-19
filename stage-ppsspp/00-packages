@@ -1,6 +1,7 @@
 xserver-xorg-core
 xserver-xorg-video-fbdev
 xserver-xorg-input-libinput
+xserver-xorg-input-evdev
 xinit
 x11-xserver-utils
 libgl1-mesa-dri
@@ -8,3 +9,4 @@ libegl1
 libgles2
 libsdl3-0
 libsdl3-ttf0
+device-tree-compiler

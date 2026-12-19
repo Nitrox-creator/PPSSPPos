@@ -8,6 +8,10 @@ install -D -m 0644 files/ppsspp-kiosk.service \
 	"${ROOTFS_DIR}/etc/systemd/system/ppsspp-kiosk.service"
 install -D -m 0644 files/PPSSPPos-RECOVERY.txt \
 	"${ROOTFS_DIR}/boot/firmware/PPSSPPos-RECOVERY.txt"
+install -D -m 0644 files/tft35a-overlay.dts \
+	"${ROOTFS_DIR}/usr/share/ppssppos/tft35a-overlay.dts"
+install -D -m 0644 files/99-ads7846-calibration.conf \
+	"${ROOTFS_DIR}/etc/X11/xorg.conf.d/99-ads7846-calibration.conf"
 
 on_chroot <<'EOF'
 set -eu
@@ -58,10 +62,19 @@ if ! grep -q '^dtoverlay=vc4-kms-v3d$' /boot/firmware/config.txt; then
 		>> /boot/firmware/config.txt
 fi
 
+mkdir -p /boot/firmware/overlays
+dtc -@ -I dts -O dtb \
+	-o /boot/firmware/overlays/tft35a.dtbo \
+	/usr/share/ppssppos/tft35a-overlay.dts
+
+sed -i \
+	-e '/^dtoverlay=fbtft,spi0-0,ili9486,/d' \
+	-e '/^dtoverlay=ads7846,cs=1,penirq=17,/d' \
+	/boot/firmware/config.txt
+
 for setting in \
 	'dtparam=spi=on' \
-	'dtoverlay=fbtft,spi0-0,ili9486,dc_pin=24,reset_pin=25,width=320,height=480,rotate=90' \
-	'dtoverlay=ads7846,cs=1,penirq=17,penirq_pull=2,speed=2000000,swapxy=1,invy=1'
+	'dtoverlay=tft35a'
 do
 	if ! grep -Fxq "$setting" /boot/firmware/config.txt; then
 		printf '%s\n' "$setting" >> /boot/firmware/config.txt
@@ -84,7 +97,8 @@ apt-mark auto \
 	libxi-dev \
 	libxinerama-dev \
 	libxkbcommon-dev \
-	libxrandr-dev
+	libxrandr-dev \
+	device-tree-compiler
 apt-get autoremove -y
 
 mkdir -p /etc/systemd/system/multi-user.target.wants
